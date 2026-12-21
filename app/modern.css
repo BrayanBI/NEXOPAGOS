@@ -98,5 +98,206 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 [data-theme=dark] .receiptModalState.errorState{color:#ffb4bd}
 @media(max-width:600px){.receiptModal{padding:14px;border-radius:18px;max-height:94vh}.receiptModalBody{max-height:54vh;padding:8px}.receiptImageWrap img{max-height:50vh}.receiptPdfFrame{height:50vh}.receiptModalActions{flex-direction:column;align-items:stretch}.receiptModalSecondary,.receiptModalPrimary{justify-content:stretch}.receiptModalSecondary>*,.receiptModalPrimary>*{flex:1;justify-content:center}}
 
+/* Payment success receipt modal (normal & Christmas edition) */
+.paySuccessOverlay{z-index:60;padding:18px;background:#1a102699;backdrop-filter:blur(8px);animation:welcomeFade .22s ease-out}
+.paySuccessCard{position:relative;width:min(440px,100%);max-height:94vh;overflow-y:auto;border-radius:28px;background:#fff;border:1px solid #e6dcf2;box-shadow:0 30px 90px #1e0e325c;color:#241d36;animation:payCardIn .36s cubic-bezier(.16,1,.3,1)}
+.paySuccessCard.isHoliday{background:linear-gradient(170deg,#12392f 0%,#0f2f27 52%,#142823 100%);border-color:#3a6a53;color:#f3faf5;box-shadow:0 30px 90px #06181380}
+.paySuccessClose{position:absolute;top:14px;right:14px;z-index:5;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;background:#ffffffcc;color:#4a3568;backdrop-filter:blur(6px);transition:transform .16s,background .16s}
+.paySuccessClose:hover{transform:scale(1.06);background:#fff}
+.paySuccessCard.isHoliday .paySuccessClose{background:#ffffff24;color:#e5f5ea}
+.paySuccessCard.isHoliday .paySuccessClose:hover{background:#ffffff38}
+
+.paySuccessHero{position:relative;height:186px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#c7a2ff55,transparent 65%),linear-gradient(145deg,#6f36b8 0%,#4b2288 58%,#33165f 100%)}
+.paySuccessCard.isHoliday .paySuccessHero{height:198px;background:radial-gradient(ellipse at 50% 80%,#7fdca43b,transparent 62%),radial-gradient(ellipse at 50% 10%,#ffe39a2b,transparent 55%),linear-gradient(180deg,#0c2620 0%,#154336 100%)}
+.payRegularGlow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffffff2e,transparent 68%);animation:payPulse 2.6s ease-in-out infinite}
+.payHolidayGlow{position:absolute;bottom:-40px;width:260px;height:170px;border-radius:50%;background:radial-gradient(ellipse,#8be6b040,transparent 70%);animation:payPulse 3s ease-in-out infinite}
+
+.payRings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.payRings .ring{position:absolute;border-radius:50%;border:1.5px solid #ffffff38;animation:payRingExpand 1.9s cubic-bezier(.16,1,.3,1) infinite}
+.payRings .r1{width:88px;height:88px}
+.payRings .r2{width:128px;height:128px;animation-delay:.32s}
+.payRings .r3{width:168px;height:168px;animation-delay:.64s}
+.payCheckSvg{position:relative;z-index:2;width:90px;height:90px;filter:drop-shadow(0 12px 24px #1f0a4270);animation:payBounceIn .48s cubic-bezier(.34,1.56,.64,1)}
+.payCheckCircle{fill:#ffffff22;stroke:#fff;stroke-dasharray:240;stroke-dashoffset:240;animation:payStroke .65s cubic-bezier(.65,0,.45,1) forwards}
+.payCheckPath{stroke:#fff;stroke-dasharray:52;stroke-dashoffset:52;animation:payStroke .45s .35s cubic-bezier(.65,0,.45,1) forwards}
+
+.payConfetti{position:absolute;inset:0;pointer-events:none}
+.payConfetti i{position:absolute;width:8px;height:8px;border-radius:2.5px;opacity:0;animation:payConfettiBurst 1.15s cubic-bezier(.16,1,.3,1) forwards}
+
+.paySnow{position:absolute;inset:0;pointer-events:none}
+.paySnow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:paySnowFall linear infinite}
+.payTree{position:relative;z-index:2;width:168px;height:152px;margin-top:8px;filter:drop-shadow(0 12px 22px #05161075);animation:payBounceIn .55s cubic-bezier(.34,1.4,.64,1)}
+.payTreeStar{transform-origin:90px 14px;animation:payStarGlow 2.2s ease-in-out infinite}
+.paySparkle{position:absolute;color:#ffe69e;z-index:2;animation:xmasTwinkle 2.1s ease-in-out infinite}
+.paySparkle.s1{left:19%;top:22%;font-size:20px}
+.paySparkle.s2{right:18%;top:42%;font-size:24px;animation-delay:.7s}
+.payCheckBadge.holiday{position:absolute;bottom:14px;right:calc(50% - 62px);z-index:3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe7a3,#dfaa44);color:#3a2b12;box-shadow:0 6px 16px #06181380;border:2px solid #164436;animation:payBounceIn .55s .25s cubic-bezier(.34,1.56,.64,1) both}
+
+.paySuccessContent{padding:20px 24px 24px;text-align:center}
+.paySuccessPill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;background:#f3ebff;color:#6c36b0;border:1px solid #e2d2f7}
+.paySuccessCard.isHoliday .paySuccessPill{background:#e7c06a24;color:#ffe5a1;border-color:#e7c06a4d}
+.paySuccessContent h2{margin:12px 0 6px;font-size:26px;letter-spacing:-1px;line-height:1.12;color:inherit}
+.paySuccessLead{margin:0 0 18px;font-size:13.5px;line-height:1.52;color:#6e637e}
+.paySuccessCard.isHoliday .paySuccessLead{color:#cde4d5}
+
+.payReceiptTicket{position:relative;text-align:left;background:#faf8fd;border:1px solid #e6ddf2;border-radius:18px;padding:14px 16px;margin-bottom:18px;color:#272038}
+.paySuccessCard.isHoliday .payReceiptTicket{background:#0b241d9c;border-color:#3a6a5388;color:#eefaf2}
+.payTicketTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.payTicketMember{display:flex;align-items:center;gap:10px;min-width:0}
+.payTicketAvatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#8d56d4,#5e2ca5);color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
+.paySuccessCard.isHoliday .payTicketAvatar{background:linear-gradient(135deg,#f0c56d,#c99137);color:#2d2210}
+.payTicketMember small,.payTicketGrid small{display:block;font-size:11px;color:#7b708c}
+.paySuccessCard.isHoliday .payTicketMember small,.paySuccessCard.isHoliday .payTicketGrid small{color:#a8cbb5}
+.payTicketMember strong{font-size:15px;display:block}
+.payTicketStatus{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#fff1d1;color:#8a5d14;border:1px solid #f0d7a0;white-space:nowrap}
+.paySuccessCard.isHoliday .payTicketStatus{background:#e7c06a24;color:#ffe5a1;border-color:#e7c06a45}
+
+.payTicketDivider{position:relative;display:flex;align-items:center;margin:13px -16px}
+.payTicketDivider span{flex:1;border-top:1.5px dashed #dcd0ea;margin:0 10px}
+.paySuccessCard.isHoliday .payTicketDivider span{border-color:#3c6a54}
+.payTicketDivider .notch{width:12px;height:12px;border-radius:50%;background:#fff;border:1px solid #e6ddf2}
+.payTicketDivider .notch.left{margin-left:-6px;border-left-color:transparent}
+.payTicketDivider .notch.right{margin-right:-6px;border-right-color:transparent}
+.paySuccessCard.isHoliday .payTicketDivider .notch{background:#103229;border-color:#3a6a5388}
+
+.payTicketGrid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.payTicketGrid .alignRight{text-align:right}
+.payTicketAmount{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.6px;display:inline-flex;align-items:baseline;gap:4px}
+.payTicketAmount span{font-size:11px;font-weight:700;color:#7b708c}
+.paySuccessCard.isHoliday .payTicketAmount span{color:#a8cbb5}
+.payTicketMeta{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 10px;border-radius:10px;background:#efe7fa;color:#5f2fa3;font-size:12px;font-weight:650}
+.paySuccessCard.isHoliday .payTicketMeta{background:#ffffff14;color:#d6f0de}
+.payTicketTime{display:block;margin-top:9px;font-size:11px;color:#837894}
+.paySuccessCard.isHoliday .payTicketTime{color:#9fc0ab}
+
+.paySuccessBtn{width:100%!important;margin:0!important;padding:13px 20px!important;font-size:15px!important;border-radius:14px!important;transition:transform .16s,box-shadow .16s}
+.paySuccessBtn:hover{transform:translateY(-1px)}
+.paySuccessCard.isHoliday .paySuccessBtn{background:linear-gradient(105deg,#e8b85e,#ffe29d)!important;color:#382a10!important;border:0!important;box-shadow:0 8px 22px #05181255!important}
+.paySuccessCard.isHoliday .paySuccessBtn:hover{background:#ffe5a8!important}
+
+[data-theme=dark] .paySuccessCard:not(.isHoliday){background:#272236;border-color:#493c5c;color:#f1eaf8}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .paySuccessLead{color:#c5b8d4}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .paySuccessPill{background:#3f2c59;color:#dfc8fb;border-color:#5a417b}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .payReceiptTicket{background:#1f1a2c;border-color:#413452;color:#f0e8f8}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .payTicketDivider span{border-color:#4a3c5c}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .payTicketDivider .notch{background:#272236;border-color:#493c5c}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .payTicketMeta{background:#3b2b52;color:#dfc8fb}
+[data-theme=dark] .paySuccessCard:not(.isHoliday) .payTicketStatus{background:#4b371e;color:#f7d99e;border-color:#6e522c}
+
+@keyframes payCardIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes payBounceIn{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes payStroke{to{stroke-dashoffset:0}}
+@keyframes payPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes payRingExpand{0%{transform:scale(.7);opacity:.65}100%{transform:scale(1.22);opacity:0}}
+@keyframes payConfettiBurst{0%{opacity:0;transform:translate(0,0) scale(.5) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot))}}
+@keyframes paySnowFall{0%{transform:translateY(-8px) translateX(0)}50%{transform:translateY(96px) translateX(8px)}100%{transform:translateY(210px) translateX(-4px)}}
+@keyframes payStarGlow{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px #ffe39a99)}50%{transform:scale(1.12);filter:drop-shadow(0 0 14px #ffe39add)}}
+
+/* Admin DB Storage Card */
+.storageCard{margin-top:14px;padding:18px 20px}
+.storageTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.storageTitle{display:flex;align-items:center;gap:12px}
+.storageIcon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#efe6fc;color:#6c36b0;flex-shrink:0}
+.storageCard.warn .storageIcon{background:#fff2d6;color:#9a6714}
+.storageCard.danger .storageIcon{background:#fde6e8;color:#b23b47}
+.storageTitle h3{margin:2px 0 0;font-size:17px;letter-spacing:-.4px}
+.storageControls{display:flex;align-items:center;gap:8px}
+.storageBadge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:750;background:#e8f7ee;color:#23653b}
+.storageBadge i{width:7px;height:7px;border-radius:50%;background:#2ca85d}
+.storageBadge.warn{background:#fff3d9;color:#855613}.storageBadge.warn i{background:#e3a029}
+.storageBadge.danger{background:#fde7ea;color:#a0343f}.storageBadge.danger i{background:#dc4c59}
+.storageRefresh{width:34px;height:34px;padding:0;display:grid;place-items:center}
+.storageNumbers{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 8px;flex-wrap:wrap}
+.storageNumbers strong{font-size:24px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.storageNumbers strong span{font-size:13px;font-weight:600;color:var(--muted)}
+.storageNumbers b{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.storageTrack{height:10px;border-radius:999px;background:#ece6f4;overflow:hidden}
+.storageTrack div{height:100%;border-radius:999px;background:linear-gradient(90deg,#7c46c9,#a26de8);transition:width .45s cubic-bezier(.16,1,.3,1)}
+.storageCard.warn .storageTrack div{background:linear-gradient(90deg,#e09f2d,#f3c059)}
+.storageCard.danger .storageTrack div{background:linear-gradient(90deg,#d84857,#f0717e)}
+.storageMeta{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.storageMeta span{display:inline-flex;align-items:center;gap:5px}
+.storageMeta b{color:var(--ink)}
+.storageNote{margin:10px 0 0;font-size:13px}
+[data-theme=dark] .storageIcon{background:#3c2a54;color:#d6b9fb}
+[data-theme=dark] .storageTrack{background:#382e46}
+[data-theme=dark] .storageNumbers b{color:#cba8f6}
+[data-theme=dark] .storageBadge{background:#1f3b2c;color:#9fe5b8}
+[data-theme=dark] .storageBadge.warn{background:#47341a;color:#f5d597}
+[data-theme=dark] .storageBadge.danger{background:#46252b;color:#ffb8bf}
+
+/* Admin Full Archive */
+.archiveBox{margin-top:18px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px #3d205908}
+.archiveHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.archiveHead .dashKicker{display:inline-flex;align-items:center;gap:5px}
+.archiveHead h3{margin:4px 0 4px;font-size:21px;letter-spacing:-.6px}
+.archiveHead .muted{margin:0;font-size:13px}
+.archiveQuickActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.archiveQuickActions .adminbtn{font-size:12.5px;padding:8px 12px}
+
+.archiveYearBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.yearChips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.yearChip{border:1px solid var(--line);background:#faf8fc;color:var(--muted);padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:700;transition:all .15s}
+.yearChip:hover{border-color:#b99cde;color:var(--ink)}
+.yearChip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px #7140bd2e}
+.yearStepper{display:inline-flex;align-items:center;gap:8px;padding:4px 6px;border-radius:12px;border:1px solid var(--line);background:#faf8fc}
+.yearStepper button{width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center}
+.yearStepper button:hover{background:#ece3f8}
+.yearStepper strong{font-size:13.5px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+
+.monthGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.monthCell{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;border-radius:13px;border:1px solid var(--line);background:#faf8fc;color:var(--ink);text-align:left;transition:all .15s}
+.monthCell:hover{border-color:#b99cde;transform:translateY(-1px)}
+.monthCell.hasData{background:#f5effd;border-color:#dfd0f4}
+.monthCell.isCurrent{border-style:dashed;border-color:#9e6ce0}
+.monthCell.selected{background:linear-gradient(145deg,#7e47cd,#5f2da6);border-color:#5f2da6;color:#fff;border-style:solid;box-shadow:0 8px 18px #6d36b235}
+.monthCellTop{display:flex;align-items:center;justify-content:space-between;width:100%}
+.monthCellTop strong{font-size:12.5px}
+.currentDot{width:7px;height:7px;border-radius:50%;background:#7c46c9}
+.monthCell.selected .currentDot{background:#ffe19a}
+.monthCount{font-size:18px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--muted)}
+.monthCell.hasData .monthCount{color:var(--ink)}
+.monthCell.selected .monthCount{color:#fff}
+.monthDots{display:flex;align-items:center;gap:4px}
+.monthDots i{width:6px;height:6px;border-radius:50%}
+.monthDots i.v{background:#2ca85d}
+.monthDots i.p{background:#e3a029}
+.monthDots i.r{background:#dc4c59}
+.monthCell.selected .monthDots i{box-shadow:0 0 0 1.5px #ffffff66}
+
+.archiveToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.archiveSearch{position:relative;flex:1;min-width:220px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#faf8fc;color:var(--muted)}
+.archiveSearch input{flex:1;border:0;background:transparent;padding:10px 0;font-size:13.5px;color:var(--ink);outline:none;width:100%}
+.archiveSearch button{border:0;background:transparent;color:var(--muted);padding:4px;display:grid;place-items:center}
+.statusPills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.statusPillBtn{border:1px solid var(--line);background:#faf8fc;color:var(--muted);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:650;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.statusPillBtn b{font-variant-numeric:tabular-nums;font-size:11px;background:#ece6f3;color:var(--ink);padding:1px 6px;border-radius:999px}
+.statusPillBtn.active{background:#f0e7fc;border-color:#c6aceb;color:#5c2ba3}
+.statusPillBtn.active b{background:#6d36b2;color:#fff}
+
+.archiveScopeRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 10px;border-bottom:1px solid var(--line);font-size:13px;margin-bottom:10px}
+.archiveGroups{display:flex;flex-direction:column;gap:14px}
+.archiveGroupHead{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px;font-size:13px}
+.archiveGroupHead span{font-size:11.5px;color:var(--muted);font-weight:600}
+.reportNameRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.multiTag{font-size:10.5px;font-weight:750;padding:2px 7px;border-radius:999px;background:#eee4fc;color:#622fa8}
+.archiveEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px 16px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:16px}
+.archiveEmpty strong{color:var(--ink);font-size:15px}
+.archiveEmpty p{margin:0;font-size:13px}
+
+[data-theme=dark] .archiveBox{background:#262335;border-color:#493c59}
+[data-theme=dark] .yearChip,[data-theme=dark] .yearStepper,[data-theme=dark] .monthCell,[data-theme=dark] .archiveSearch,[data-theme=dark] .statusPillBtn{background:#30283e;border-color:#493c59;color:#eee8f5}
+[data-theme=dark] .yearChip.active{background:#7e47cd;border-color:#7e47cd;color:#fff}
+[data-theme=dark] .monthCell.hasData{background:#392c4e;border-color:#5b457a}
+[data-theme=dark] .monthCell.selected{background:linear-gradient(145deg,#8b53da,#6530ad);border-color:#9b6ae0}
+[data-theme=dark] .statusPillBtn b{background:#433554;color:#eee8f5}
+[data-theme=dark] .statusPillBtn.active{background:#432f5e;border-color:#7b55b2;color:#e5d2fc}
+[data-theme=dark] .statusPillBtn.active b{background:#8b53da;color:#fff}
+[data-theme=dark] .multiTag{background:#432f5e;color:#dfc5fc}
+
+@media(max-width:760px){.monthGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.archiveBox{padding:14px}}
+@media(max-width:480px){.monthGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.paySuccessContent{padding:16px 18px 20px}.paySuccessContent h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.paySuccessCard,.payCheckSvg,.payCheckCircle,.payCheckPath,.payRegularGlow,.payHolidayGlow,.payRings .ring,.payConfetti i,.paySnow i,.payTree,.payTreeStar,.paySparkle,.payCheckBadge.holiday,.spinIcon{animation:none!important}.payCheckCircle,.payCheckPath{stroke-dashoffset:0!important}}
+
 
 

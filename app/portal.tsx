@@ -5,19 +5,13 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
-  CheckCircle2,
   CloudUpload,
-  Download,
-  Eye,
   FileText,
   LayoutDashboard,
   LockKeyhole,
   Orbit,
-  RefreshCw,
   UserRound,
-  X,
 } from "lucide-react";
-import { CONTRIBUTION, formatCOP } from "@/lib/config";
 import { members } from "@/lib/members";
 import {
   coveredPeriods,
@@ -27,15 +21,15 @@ import {
   nextRenewal,
   overlaps,
   periodNow,
-  rangeLabel,
 } from "@/lib/period";
 import { formatSize, prepareReceipt } from "@/lib/prepare-receipt";
+import { AdminArchive } from "./admin-archive";
 import { AdminDashboard } from "./admin-dashboard";
 import { AdminLogin } from "./admin-login";
 import { AdminReceiptModal, type AdminReport } from "./admin-receipt-modal";
+import { AdminStorageCard } from "./admin-storage-card";
 import { AdminWelcome } from "./admin-welcome";
 import { YouTubeMark } from "./brand-icons";
-import { ChristmasScene } from "./christmas-scene";
 import { FestiveAtmosphere } from "./festive-atmosphere";
 import { HolidayGreeting } from "./holiday-greeting";
 import {
@@ -51,6 +45,7 @@ import { MultiPayment } from "./multi-payment";
 import { PaymentAvailability } from "./payment-availability";
 import { PaymentCard } from "./payment-card";
 import { PaymentCountdown } from "./payment-countdown";
+import { PaymentSuccessModal } from "./payment-success-modal";
 import { ProfileStatus } from "./profile-status";
 import { QuickGuide } from "./quick-guide";
 import { QuickPaymentKey } from "./quick-payment-key";
@@ -112,6 +107,8 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const [renewal, setRenewal] = useState<ReturnType<typeof nextRenewal> | null>(null);
   const [months, setMonths] = useState(1);
   const [thanksMonths, setThanksMonths] = useState(1);
+  const [thanksPeriod, setThanksPeriod] = useState("");
+  const [thanksAt, setThanksAt] = useState<Date | null>(null);
   const [chosenPeriod, setChosenPeriod] = useState("");
   const [thanksName, setThanksName] = useState("");
   const [christmas, setChristmas] = useState(false);
@@ -120,6 +117,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const [preparing, setPreparing] = useState(false);
   const [fileNote, setFileNote] = useState("");
   const [previewReport, setPreviewReport] = useState<Report | null>(null);
+  const [storageRefreshKey, setStorageRefreshKey] = useState(0);
 
   const device = useRef("");
   const selection = useRef(0);
@@ -288,6 +286,8 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
       safeSetStorage("nexo-last-profile", name);
       setThanksName(name);
       setThanksMonths(months);
+      setThanksPeriod(targetPeriod);
+      setThanksAt(new Date());
       setMonths(1);
       setChosenPeriod("");
       setDone(true);
@@ -319,6 +319,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
         setReports(j);
       }
       setActiveCode(c);
+      setStorageRefreshKey((k) => k + 1);
       if (!activeCode) setWelcome(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al consultar.");
@@ -361,6 +362,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
         }
         writeDemoReports(list);
         setReports(list);
+        setStorageRefreshKey((k) => k + 1);
         await refreshHome();
       } else {
         const res = await fetch("/api/reports", {
@@ -400,12 +402,6 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const { availability, retry } = usePaymentAvailability(name, chosenPeriod || period, months, demo, history);
   const duplicate = availability.conflicts.length > 0;
   const activePeriod = period || periodNow();
-  const periods = [
-    ...new Set([activePeriod, ...reports.flatMap((r) => coveredPeriods(r.period, r.months))]),
-  ]
-    .sort()
-    .reverse();
-  const shown = filter ? reports.filter((r) => coveredPeriods(r.period, r.months).includes(filter)) : reports;
 
   return (
     <>
@@ -493,58 +489,9 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                   <span className="step">REGISTRO MENSUAL</span>
                 </div>
 
-                {done ? (
-                  <div className="overlay">
-                    <div
-                      className={`panel dialog success celebrate${christmas ? " holidaySuccess" : ""}`}
-                      role="alertdialog"
-                      aria-modal="true"
-                      aria-label="Comprobante recibido"
-                    >
-                      {christmas ? (
-                        <>
-                          <ChristmasScene />
-                          <div className="holidayMessage">
-                            <span className="holidayGreeting">¡Feliz Navidad y próspero Año Nuevo! ✨</span>
-                            <h2>¡Gracias por tu pago, {thanksName}!</h2>
-                            <p>Recibimos tu comprobante. Administración lo revisará en breve.</p>
-                            <button
-                              className="primary"
-                              onClick={() => {
-                                setDone(false);
-                                setError("");
-                              }}
-                            >
-                              ¡Felices fiestas! <Check size={18} />
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 size={56} />
-                          <h2>¡Gracias por tu pago, {thanksName}!</h2>
-                          <p>
-                            Recibimos tu comprobante por {formatCOP(thanksMonths * CONTRIBUTION)} COP para{" "}
-                            {thanksMonths} {thanksMonths === 1 ? "ciclo" : "ciclos"}. Tu registro está pendiente de
-                            revisión.
-                          </p>
-                          <button
-                            className="primary"
-                            onClick={() => {
-                              setDone(false);
-                              setError("");
-                            }}
-                          >
-                            Entendido <Check size={18} />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <h2>Registrar mi pago</h2>
-                    <p className="muted">Completa estos datos después de realizar tu pago.</p>
+                <>
+                  <h2>Registrar mi pago</h2>
+                  <p className="muted">Completa estos datos después de realizar tu pago.</p>
                     <form onSubmit={submit}>
                       <div className="profileHeading">
                         <label>¿Quién está pagando?</label>
@@ -638,8 +585,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                         <LockKeyhole size={14} /> El comprobante está disponible para administración.
                       </p>
                     </form>
-                  </>
-                )}
+                </>
               </section>
 
               <aside>
@@ -701,62 +647,22 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                     .flatMap((r) => coveredPeriods(r.period, r.months).map((p) => ({ ...r, period: p })))}
                   period={filter || activePeriod}
                 />
-                <div className="toolbar">
-                  <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar por ciclo">
-                    <option value="">Todos los registros (resumen: ciclo actual)</option>
-                    {periods.map((p) => (
-                      <option key={p} value={p}>
-                        {labelPeriod(p)}
-                        {p === activePeriod ? " · Actual" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <button className="adminbtn" onClick={() => void load(activeCode)}>
-                    <RefreshCw size={16} /> Actualizar
-                  </button>
-                  <button
-                    className="adminbtn"
-                    onClick={() => {
-                      setActiveCode("");
-                      setCode("");
-                      setReports([]);
-                    }}
-                  >
-                    Salir
-                  </button>
-                </div>
-                {shown.length === 0 ? (
-                  <p className="empty">Aún no hay pagos registrados para este ciclo.</p>
-                ) : (
-                  shown.map((r) => (
-                    <div className="report" key={r.id}>
-                      <div>
-                        <strong>{r.name}</strong>
-                        <small>
-                          {rangeLabel(r.period, r.months)} · {r.months || 1} {(r.months || 1) === 1 ? "mes" : "meses"} ·{" "}
-                          {r.filename} · {formatCOP((r.months || 1) * CONTRIBUTION)} COP
-                        </small>
-                      </div>
-                      <span className={`badge ${r.status}`}>
-                        {r.status === "verified" ? "Verificado" : r.status === "rejected" ? "Rechazado" : "Por revisar"}
-                      </span>
-                      <button className="adminbtn" onClick={() => setPreviewReport(r)}>
-                        <Eye size={16} /> Ver comprobante
-                      </button>
-                      <button className="adminbtn square" onClick={() => void download(r)} aria-label="Descargar comprobante" title="Descargar">
-                        <Download size={16} />
-                      </button>
-                      <button className="adminbtn" onClick={() => void verify(r)}>
-                        <Check size={16} /> {r.status === "pending" ? "Verificar" : "Reabrir"}
-                      </button>
-                      {r.status === "pending" && (
-                        <button className="adminbtn" onClick={() => void verify(r, "rejected")}>
-                          <X size={16} /> Rechazar
-                        </button>
-                      )}
-                    </div>
-                  ))
-                )}
+                <AdminStorageCard demo={demo} adminCode={activeCode} refreshKey={storageRefreshKey} />
+                <AdminArchive
+                  reports={reports}
+                  activePeriod={activePeriod}
+                  selectedPeriod={filter}
+                  setSelectedPeriod={setFilter}
+                  onRefresh={() => void load(activeCode)}
+                  onLogout={() => {
+                    setActiveCode("");
+                    setCode("");
+                    setReports([]);
+                  }}
+                  onPreview={(r) => setPreviewReport(r)}
+                  onDownload={(r) => void download(r)}
+                  onVerify={(r, status) => void verify(r, status)}
+                />
               </>
             )}
             {activeCode && error && (
@@ -768,6 +674,19 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
         )}
       </main>
 
+      {done && (
+        <PaymentSuccessModal
+          name={thanksName}
+          period={thanksPeriod || activePeriod}
+          months={thanksMonths}
+          submittedAt={thanksAt}
+          christmas={christmas}
+          onClose={() => {
+            setDone(false);
+            setError("");
+          }}
+        />
+      )}
       {previewReport && (
         <AdminReceiptModal
           report={previewReport}
