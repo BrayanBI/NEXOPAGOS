@@ -76,4 +76,27 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 [data-theme=dark] .loginSuccess>span{background:#294d38;color:#9ce0b2}
 [data-theme=dark] .loginSuccess p{color:#b1e3c0}
 
+.receiptModalOverlay{z-index:50;padding:18px;backdrop-filter:blur(5px)}
+.receiptModal{position:relative;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;box-shadow:0 24px 64px #1f113048;animation:welcomePop .2s ease-out}
+.receiptModalHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-right:36px}
+.receiptModalTitleRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.receiptModalHead h3{margin:0;font-size:21px;letter-spacing:-.5px}
+.receiptModalHead small{display:block;margin-top:4px;font-size:12.5px}
+.receiptModalBody{flex:1;min-height:260px;max-height:62vh;overflow:auto;display:grid;place-items:center;border:1px solid var(--line);border-radius:16px;background:#f4f0f9;padding:12px}
+.receiptImageWrap{display:grid;place-items:center;width:100%;height:100%;cursor:zoom-in}
+.receiptImageWrap img{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:10px;object-fit:contain;box-shadow:0 6px 20px #25153818}
+.receiptPdfFrame{width:100%;height:58vh;border:0;border-radius:10px;background:#fff}
+.receiptModalState{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted);padding:36px 20px}
+.receiptModalState.errorState{color:#a73d49}
+.spinIcon{animation:modalSpin .9s linear infinite}
+@keyframes modalSpin{to{transform:rotate(360deg)}}
+.receiptModalActions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.receiptModalSecondary,.receiptModalPrimary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.receiptVerifyBtn{width:auto!important;margin:0!important;padding:10px 18px!important;font-size:14px!important}
+.report .square{width:34px;height:34px;padding:0;display:grid;place-items:center}
+[data-theme=dark] .receiptModalBody{background:#1c1828;border-color:#443854}
+[data-theme=dark] .receiptModalState.errorState{color:#ffb4bd}
+@media(max-width:600px){.receiptModal{padding:14px;border-radius:18px;max-height:94vh}.receiptModalBody{max-height:54vh;padding:8px}.receiptImageWrap img{max-height:50vh}.receiptPdfFrame{height:50vh}.receiptModalActions{flex-direction:column;align-items:stretch}.receiptModalSecondary,.receiptModalPrimary{justify-content:stretch}.receiptModalSecondary>*,.receiptModalPrimary>*{flex:1;justify-content:center}}
+
+
 

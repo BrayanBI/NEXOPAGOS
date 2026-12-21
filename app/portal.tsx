@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   CloudUpload,
   Download,
+  Eye,
   FileText,
   LayoutDashboard,
   LockKeyhole,
@@ -31,6 +32,7 @@ import {
 import { formatSize, prepareReceipt } from "@/lib/prepare-receipt";
 import { AdminDashboard } from "./admin-dashboard";
 import { AdminLogin } from "./admin-login";
+import { AdminReceiptModal, type AdminReport } from "./admin-receipt-modal";
 import { AdminWelcome } from "./admin-welcome";
 import { YouTubeMark } from "./brand-icons";
 import { ChristmasScene } from "./christmas-scene";
@@ -56,16 +58,7 @@ import { ReceiptPreview } from "./receipt-preview";
 import { usePaymentAvailability } from "./use-payment-availability";
 import { WinterOrnaments } from "./winter-ornaments";
 
-type Report = {
-  months?: number;
-  id: string;
-  name: string;
-  period: string;
-  filename: string;
-  status: string;
-  created_at: string;
-  data?: string;
-};
+type Report = AdminReport;
 
 const DEMO_STORAGE_KEY = "circulo-reports";
 const DEMO_ADMIN_KEY = "nexo-demo-admin-code";
@@ -126,6 +119,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const [progress, setProgress] = useState({ verified: 0, reported: 0 });
   const [preparing, setPreparing] = useState(false);
   const [fileNote, setFileNote] = useState("");
+  const [previewReport, setPreviewReport] = useState<Report | null>(null);
 
   const device = useRef("");
   const selection = useRef(0);
@@ -746,8 +740,11 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                       <span className={`badge ${r.status}`}>
                         {r.status === "verified" ? "Verificado" : r.status === "rejected" ? "Rechazado" : "Por revisar"}
                       </span>
-                      <button className="adminbtn" onClick={() => void download(r)}>
-                        <Download size={16} /> Comprobante
+                      <button className="adminbtn" onClick={() => setPreviewReport(r)}>
+                        <Eye size={16} /> Ver comprobante
+                      </button>
+                      <button className="adminbtn square" onClick={() => void download(r)} aria-label="Descargar comprobante" title="Descargar">
+                        <Download size={16} />
                       </button>
                       <button className="adminbtn" onClick={() => void verify(r)}>
                         <Check size={16} /> {r.status === "pending" ? "Verificar" : "Reabrir"}
@@ -771,6 +768,15 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
         )}
       </main>
 
+      {previewReport && (
+        <AdminReceiptModal
+          report={previewReport}
+          demo={demo}
+          adminCode={activeCode}
+          onClose={() => setPreviewReport(null)}
+          onVerify={verify}
+        />
+      )}
       {welcome && <AdminWelcome onFinish={finishWelcome} />}
       {view === "pay" && !storagePending && <QuickPaymentKey />}
       <footer className="wrap">
