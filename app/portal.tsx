@@ -708,6 +708,10 @@ export default function Portal({
                     .flatMap((r) => coveredPeriods(r.period, r.months).map((p) => ({ ...r, period: p })))}
                   period={filter || activePeriod}
                   contribution={contribution}
+                  onPreviewReport={(id) => {
+                    const original = reports.find((r) => r.id === id);
+                    if (original) setPreviewReport(original);
+                  }}
                 />
                 <div className="adminSettingsGrid">
                   <AdminContributionCard contribution={contribution} onSave={saveContribution} />
