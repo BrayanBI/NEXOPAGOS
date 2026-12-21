@@ -127,6 +127,7 @@ export default function Portal({
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [progress, setProgress] = useState({ verified: 0, reported: 0 });
   const [contribution, setContribution] = useState(initialContribution);
+  const [storageFull, setStorageFull] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [fileNote, setFileNote] = useState("");
   const [previewReport, setPreviewReport] = useState<Report | null>(null);
@@ -175,6 +176,7 @@ export default function Portal({
         const s = await c.json();
         const nextAmount = parseContribution(s?.contribution);
         if (nextAmount !== null) setContribution(nextAmount);
+        setStorageFull(Boolean(s?.storageFull));
       }
     } catch {}
   }, [demo]);
@@ -247,6 +249,10 @@ export default function Portal({
     e.preventDefault();
     if (storagePending) {
       setError("La conexión de datos está pendiente.");
+      return;
+    }
+    if (storageFull) {
+      setError("La memoria de la base de datos está llena. Pide a administración que libere comprobantes antiguos.");
       return;
     }
     if (name && (availability.state !== "ready" || availability.conflicts.length)) {
@@ -527,6 +533,12 @@ export default function Portal({
               <PaymentCard contribution={contribution} />
             )}
             <Reminder days={renewal?.days ?? null} />
+            {storageFull && (
+              <div className="reminder storageFullBanner" role="alert">
+                La memoria de la base de datos está llena temporalmente. Avisa a administración para liberar espacio
+                antes de enviar nuevos comprobantes.
+              </div>
+            )}
 
             <div className="content">
               <section className="panel formpanel" id="registro">
@@ -626,7 +638,7 @@ export default function Portal({
                       )}
                       <button
                         className="primary"
-                        disabled={storagePending || busy || preparing || duplicate || (!!name && availability.state !== "ready")}
+                        disabled={storagePending || storageFull || busy || preparing || duplicate || (!!name && availability.state !== "ready")}
                       >
                         {busy ? "Enviando…" : "Ya pagué · Enviar comprobante"} <ArrowRight size={19} />
                       </button>
@@ -699,7 +711,15 @@ export default function Portal({
                 />
                 <div className="adminSettingsGrid">
                   <AdminContributionCard contribution={contribution} onSave={saveContribution} />
-                  <AdminStorageCard demo={demo} adminCode={activeCode} refreshKey={storageRefreshKey} />
+                  <AdminStorageCard
+                    demo={demo}
+                    adminCode={activeCode}
+                    refreshKey={storageRefreshKey}
+                    onCleaned={() => {
+                      void load(activeCode);
+                      void refreshHome();
+                    }}
+                  />
                 </div>
                 <AdminArchive
                   reports={reports}

@@ -8,6 +8,8 @@ import { rangeLabel } from "@/lib/period";
 export type AdminReport = {
   months?: number;
   unit_amount?: number | null;
+  has_receipt?: boolean;
+  receipt_bytes?: number;
   id: string;
   name: string;
   period: string;
@@ -70,10 +72,18 @@ export function AdminReceiptModal({
       setError("");
       setUrl("");
 
+      if (report.has_receipt === false) {
+        if (active) {
+          setError("La imagen de este comprobante fue eliminada para liberar espacio. El registro del pago se conserva.");
+          setLoading(false);
+        }
+        return;
+      }
+
       if (demo) {
         if (!report.data) {
           if (active) {
-            setError("No se encontró la vista previa de este comprobante.");
+            setError("La imagen de este comprobante no está disponible o fue liberada.");
             setLoading(false);
           }
           return;
@@ -92,7 +102,10 @@ export function AdminReceiptModal({
           cache: "no-store",
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error("No se pudo cargar el comprobante.");
+        if (!res.ok) {
+          const j = await res.json().catch(() => null);
+          throw new Error(j?.error || "No se pudo cargar el comprobante.");
+        }
         const blob = await res.blob();
         const resolvedMime = detectMime(report, blob.type);
         const typedBlob = blob.type === resolvedMime ? blob : new Blob([blob], { type: resolvedMime });
@@ -105,7 +118,7 @@ export function AdminReceiptModal({
         }
       } catch (e) {
         if (active && !(e instanceof DOMException && e.name === "AbortError")) {
-          setError("No se pudo cargar el comprobante. Intenta de nuevo.");
+          setError(e instanceof Error ? e.message : "No se pudo cargar el comprobante. Intenta de nuevo.");
         }
       } finally {
         if (active) setLoading(false);

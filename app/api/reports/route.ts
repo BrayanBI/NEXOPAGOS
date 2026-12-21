@@ -5,6 +5,7 @@ import { initialize } from "@/lib/db";
 import { members } from "@/lib/members";
 import { availableStarts, coveredPeriods, overlaps, periodNow } from "@/lib/period";
 import { getMonthlyContribution } from "@/lib/settings";
+import { getQuickStorageState, isStorageFullError } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
@@ -35,7 +36,16 @@ export async function POST(req: Request) {
 
     const target = coveredPeriods(period, months);
     const receipt = Buffer.from(await file.arrayBuffer()).toString("base64");
-    const unitAmount = await getMonthlyContribution();
+    const [storage, unitAmount] = await Promise.all([getQuickStorageState(), getMonthlyContribution()]);
+    if (storage.full || storage.dbBytes + receipt.length >= storage.limitBytes) {
+      return NextResponse.json(
+        {
+          error:
+            "La memoria de la base de datos está llena. Pide a administración que libere comprobantes antiguos antes de subir uno nuevo.",
+        },
+        { status: 507 },
+      );
+    }
     const sql = await initialize();
     const id = randomUUID();
 
@@ -63,7 +73,16 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true, period, months, unitAmount });
-  } catch {
+  } catch (err) {
+    if (isStorageFullError(err)) {
+      return NextResponse.json(
+        {
+          error:
+            "No queda espacio en la base de datos (o está en modo solo lectura por cuota llena). Avisa a administración para liberar comprobantes antiguos.",
+        },
+        { status: 507 },
+      );
+    }
     return NextResponse.json({ error: "No se pudo guardar el comprobante." }, { status: 503 });
   }
 }
@@ -75,7 +94,18 @@ export async function GET(req: Request) {
   try {
     const sql = await initialize();
     const rows = await sql`
-      SELECT id, name, period, months, unit_amount, filename, mime, status, created_at
+      SELECT
+        id,
+        name,
+        period,
+        months,
+        unit_amount,
+        filename,
+        mime,
+        status,
+        created_at,
+        (octet_length(receipt) > 0) AS has_receipt,
+        octet_length(receipt)::bigint AS receipt_bytes
       FROM payment_reports
       ORDER BY created_at DESC
     `;

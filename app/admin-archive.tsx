@@ -372,6 +372,7 @@ function ReportRow({
     year: "numeric",
   }).format(new Date(r.created_at));
   const amount = (r.months || 1) * resolveReportUnitAmount(r, contribution);
+  const hasFile = r.has_receipt !== false && (r.data === undefined || r.data.length > 0);
 
   return (
     <div className="report">
@@ -379,24 +380,26 @@ function ReportRow({
         <div className="reportNameRow">
           <strong>{r.name}</strong>
           {(r.months || 1) > 1 && <span className="multiTag">{r.months} meses</span>}
+          {!hasFile && <span className="freedTag">Imagen liberada</span>}
         </div>
         <small>
-          <span className="capitalize">{rangeLabel(r.period, r.months)}</span> · {r.filename} ·{" "}
+          <span className="capitalize">{rangeLabel(r.period, r.months)}</span> · {hasFile ? r.filename : "Archivo eliminado para liberar espacio"} ·{" "}
           {formatCOP(amount)} COP · {createdLabel}
         </small>
       </div>
       <span className={`badge ${r.status}`}>
         {r.status === "verified" ? "Verificado" : r.status === "rejected" ? "Rechazado" : "Por revisar"}
       </span>
-      <button type="button" className="adminbtn" onClick={() => onPreview(r)}>
-        <Eye size={16} /> Ver comprobante
+      <button type="button" className="adminbtn" onClick={() => onPreview(r)} disabled={!hasFile} title={hasFile ? "Ver comprobante" : "Imagen eliminada"}>
+        <Eye size={16} /> {hasFile ? "Ver comprobante" : "Sin imagen"}
       </button>
       <button
         type="button"
         className="adminbtn square"
         onClick={() => onDownload(r)}
+        disabled={!hasFile}
         aria-label="Descargar comprobante"
-        title="Descargar"
+        title={hasFile ? "Descargar" : "Imagen eliminada"}
       >
         <Download size={16} />
       </button>

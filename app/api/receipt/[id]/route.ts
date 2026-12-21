@@ -42,6 +42,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (!row) {
       return new Response(null, { status: 404 });
     }
+    if (!row.receipt) {
+      return NextResponse.json(
+        { error: "La imagen de este comprobante fue eliminada para liberar espacio." },
+        { status: 404 },
+      );
+    }
 
     const contentType = SAFE_MIMES.has(row.mime) ? row.mime : "application/octet-stream";
     const filename = safeFilename(row.filename);

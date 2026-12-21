@@ -332,5 +332,60 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 [data-theme=dark] .contributionFeedback.ok{background:#1f3b2c;color:#9fe5b8}
 [data-theme=dark] .contributionFeedback.error{background:#46252b;color:#ffb8bf}
 
+/* Storage alerts, monthly cleanup & freed tags */
+.storageFullBanner{background:#fdecef!important;border-color:#f2c4cd!important;color:#8c2c3a!important}
+[data-theme=dark] .storageFullBanner{background:#442329!important;border-color:#6e3a44!important;color:#ffc4cc!important}
+.storageAlert{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:13px;margin:12px 0 0;font-size:12.5px;line-height:1.45;border:1px solid transparent}
+.storageAlert svg{flex-shrink:0;margin-top:2px}
+.storageAlert>div{flex:1;min-width:0}
+.storageAlert strong{display:block;font-size:13px;margin-bottom:2px}
+.storageAlert p{margin:0}
+.storageAlert.warn{background:#fff4db;border-color:#f0d7a2;color:#7a5216}
+.storageAlert.error{background:#fdecef;border-color:#f1c4cd;color:#8b2b39}
+.storageAlert.ok{background:#e8f7ee;border-color:#c6e7d1;color:#23653b}
+.storageAlert .adminbtn{align-self:center;font-size:12px;padding:6px 10px}
+.storageActionsBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.storageToggleBtn{font-size:12.5px;padding:8px 12px}
+.dangerOutlineBtn{font-size:12px;padding:8px 12px;color:#9f2d3c!important;border-color:#ecc2c9!important;background:#fff7f8!important}
+.dangerOutlineBtn:hover{background:#fdecef!important;border-color:#df9ea9!important}
+.dangerSolidBtn{border:0;border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:750;background:linear-gradient(135deg,#d64557,#b62f40);color:#fff;box-shadow:0 6px 16px #b62f4033;transition:transform .15s,opacity .15s}
+.dangerSolidBtn:hover:not(:disabled){transform:translateY(-1px)}
+.dangerSolidBtn:disabled{opacity:.55;cursor:not-allowed}
+.cleanupList{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cleanupHead{display:flex;justify-content:space-between;align-items:center}
+.cleanupRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#faf8fc;border:1px solid var(--line);flex-wrap:wrap}
+.cleanupNameRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cleanupRow small{font-size:11.5px;display:block;margin-top:2px}
+.oldestTag{font-size:10px;font-weight:800;letter-spacing:.3px;padding:2px 7px;border-radius:999px;background:#fff1d1;color:#875a12}
+.cleanupFootnote{display:block;font-size:11px;line-height:1.4;margin-top:2px}
+.freedTag{font-size:10.5px;font-weight:750;padding:2px 7px;border-radius:999px;background:#efeaf3;color:#6c6178}
+
+.cleanupModalOverlay{z-index:70;padding:18px;backdrop-filter:blur(6px)}
+.cleanupModal{position:relative;width:min(440px,100%);border-radius:22px;padding:24px;box-shadow:0 24px 64px #1f113048;animation:welcomePop .2s ease-out}
+.cleanupModalIcon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fdecef;color:#b62f40;margin-bottom:12px}
+.cleanupModal h3{margin:0 0 6px;font-size:21px;letter-spacing:-.5px}
+.cleanupModal>p{margin:0 0 14px;font-size:13.5px;line-height:1.5}
+.cleanupChoices{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.cleanupChoice{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:13px;border:1.5px solid var(--line);background:#faf8fc;cursor:pointer;transition:all .15s}
+.cleanupChoice input{margin-top:3px;accent-color:var(--accent)}
+.cleanupChoice.danger input{accent-color:#c63749}
+.cleanupChoice strong{display:block;font-size:13.5px}
+.cleanupChoice small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.cleanupChoice.active{border-color:var(--accent);background:#f4ecfc}
+.cleanupChoice.danger.active{border-color:#d86978;background:#fff4f6}
+.cleanupModalActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+[data-theme=dark] .storageAlert.warn{background:#47341a;border-color:#6f5228;color:#f5d597}
+[data-theme=dark] .storageAlert.error{background:#46252b;border-color:#6f3a43;color:#ffc0c7}
+[data-theme=dark] .storageAlert.ok{background:#1f3b2c;border-color:#355d44;color:#a9e8bf}
+[data-theme=dark] .dangerOutlineBtn{background:#3c2329!important;border-color:#6a3a43!important;color:#ffb8c1!important}
+[data-theme=dark] .dangerOutlineBtn:hover{background:#4d2b32!important}
+[data-theme=dark] .cleanupRow,[data-theme=dark] .cleanupChoice{background:#30283e;border-color:#493c59}
+[data-theme=dark] .cleanupChoice.active{background:#3c2b54;border-color:#9162d4}
+[data-theme=dark] .cleanupChoice.danger.active{background:#48262d;border-color:#c85c6b}
+[data-theme=dark] .cleanupModalIcon{background:#4a252d;color:#ffb3bc}
+[data-theme=dark] .oldestTag{background:#4c381b;color:#f4d498}
+[data-theme=dark] .freedTag{background:#3b3248;color:#c3b8d1}
+
 
 
