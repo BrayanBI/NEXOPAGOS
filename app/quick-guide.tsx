@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, Check, Copy, FileCheck2, UserRound, Wallet } from "lucide-react";
 import { CONTRIBUTION, NU_KEY, formatCOP } from "@/lib/config";
 
-export function QuickGuide() {
+export function QuickGuide({ contribution = CONTRIBUTION }: { contribution?: number }) {
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState(false);
 
@@ -43,7 +43,7 @@ export function QuickGuide() {
           </div>
           <h3>Paga con mi llave Nu</h3>
           <p>
-            Envía tus {formatCOP(CONTRIBUTION)} COP a <strong>{NU_KEY}</strong> y guarda el comprobante.
+            Envía tus {formatCOP(contribution)} COP a <strong>{NU_KEY}</strong> y guarda el comprobante.
           </p>
           <button onClick={copy}>
             {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? "Llave copiada" : "Copiar llave"}

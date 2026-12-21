@@ -8,10 +8,12 @@ export function PaymentDuration({
   months,
   setMonths,
   start,
+  contribution = CONTRIBUTION,
 }: {
   months: number;
   setMonths: (n: number) => void;
   start: string;
+  contribution?: number;
 }) {
   return (
     <section className="durationBox">
@@ -51,7 +53,7 @@ export function PaymentDuration({
         <div className="durationSummary">
           <div>
             <small>Total a transferir</small>
-            <strong>{formatCOP(months * CONTRIBUTION)} COP</strong>
+            <strong>{formatCOP(months * contribution)} COP</strong>
           </div>
           <CalendarDays size={21} />
         </div>

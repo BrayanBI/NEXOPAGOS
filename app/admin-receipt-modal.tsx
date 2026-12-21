@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { AlertCircle, Check, Download, ExternalLink, FileText, Loader2, X } from "lucide-react";
-import { CONTRIBUTION, formatCOP } from "@/lib/config";
+import { CONTRIBUTION, formatCOP, resolveReportUnitAmount } from "@/lib/config";
 import { rangeLabel } from "@/lib/period";
 
 export type AdminReport = {
   months?: number;
+  unit_amount?: number | null;
   id: string;
   name: string;
   period: string;
@@ -32,12 +33,14 @@ function detectMime(report: AdminReport, blobType?: string) {
 
 export function AdminReceiptModal({
   report,
+  contribution = CONTRIBUTION,
   demo,
   adminCode,
   onClose,
   onVerify,
 }: {
   report: AdminReport;
+  contribution?: number;
   demo: boolean;
   adminCode: string;
   onClose: () => void;
@@ -158,7 +161,8 @@ export function AdminReceiptModal({
             </div>
             <small className="muted">
               {rangeLabel(report.period, report.months)} · {report.months || 1}{" "}
-              {(report.months || 1) === 1 ? "mes" : "meses"} · {formatCOP((report.months || 1) * CONTRIBUTION)} COP ·{" "}
+              {(report.months || 1) === 1 ? "mes" : "meses"} ·{" "}
+              {formatCOP((report.months || 1) * resolveReportUnitAmount(report, contribution))} COP ·{" "}
               {report.filename}
             </small>
           </div>

@@ -29,7 +29,8 @@ export async function initialize() {
       await sql`
         ALTER TABLE payment_reports
         ADD COLUMN IF NOT EXISTS device_key text,
-        ADD COLUMN IF NOT EXISTS months integer NOT NULL DEFAULT 1
+        ADD COLUMN IF NOT EXISTS months integer NOT NULL DEFAULT 1,
+        ADD COLUMN IF NOT EXISTS unit_amount integer
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS app_settings (

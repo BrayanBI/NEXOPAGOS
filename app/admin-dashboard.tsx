@@ -2,21 +2,35 @@
 
 import { useMemo } from "react";
 import { BarChart3, CheckCircle2, Clock3, TrendingUp, Users, Wallet } from "lucide-react";
-import { CONTRIBUTION, formatCOP } from "@/lib/config";
+import { CONTRIBUTION, formatCOP, resolveReportUnitAmount } from "@/lib/config";
 import { members } from "@/lib/members";
 import { labelPeriod } from "@/lib/period";
 
-type Report = { name: string; period: string; status: string };
+type Report = { name: string; period: string; status: string; unit_amount?: number | null };
 
-function countVerified(rows: Report[]) {
-  return new Set(
-    rows.filter((r) => r.status === "verified" && members.some((m) => m === r.name)).map((r) => r.name),
-  ).size;
+function sumVerified(rows: Report[], fallbackAmount: number) {
+  const byMember = new Map<string, number>();
+  for (const r of rows) {
+    if (r.status === "verified" && members.some((m) => m === r.name) && !byMember.has(r.name)) {
+      byMember.set(r.name, resolveReportUnitAmount(r, fallbackAmount));
+    }
+  }
+  let total = 0;
+  for (const v of byMember.values()) total += v;
+  return { count: byMember.size, total };
 }
 
-export function AdminDashboard({ reports, period }: { reports: Report[]; period: string }) {
+export function AdminDashboard({
+  reports,
+  period,
+  contribution = CONTRIBUTION,
+}: {
+  reports: Report[];
+  period: string;
+  contribution?: number;
+}) {
   const current = reports.filter((r) => r.period === period);
-  const verified = countVerified(current);
+  const { count: verified, total: verifiedTotal } = sumVerified(current, contribution);
   const pending = new Set(
     current
       .filter(
@@ -38,12 +52,20 @@ export function AdminDashboard({ reports, period }: { reports: Report[]; period:
     });
   }, [period]);
 
-  const goal = members.length * CONTRIBUTION;
+  const monthTotals = months.map((p) => ({
+    period: p,
+    total: sumVerified(reports.filter((r) => r.period === p), contribution).total,
+  }));
+
+  const goal = members.length * contribution;
+  const chartMax = Math.max(goal, ...monthTotals.map((m) => m.total), 1);
+  const missingAmount = Math.max(0, goal - verifiedTotal);
+
   const cards = [
-    { label: "Recibido verificado", value: formatCOP(verified * CONTRIBUTION), note: "Aportes confirmados", icon: Wallet, color: "purple" },
-    { label: "Meta del ciclo", value: formatCOP(goal), note: `${members.length} integrantes × ${formatCOP(CONTRIBUTION)}`, icon: Users, color: "blue" },
+    { label: "Recibido verificado", value: formatCOP(verifiedTotal), note: "Aportes confirmados", icon: Wallet, color: "purple" },
+    { label: "Meta del ciclo", value: formatCOP(goal), note: `${members.length} integrantes × ${formatCOP(contribution)}`, icon: Users, color: "blue" },
     { label: "Por revisar", value: String(pending), note: "Comprobantes pendientes", icon: Clock3, color: "amber" },
-    { label: "Faltante por verificar", value: formatCOP((members.length - verified) * CONTRIBUTION), note: "Incluye pagos por revisar", icon: CheckCircle2, color: "green" },
+    { label: "Faltante por verificar", value: formatCOP(missingAmount), note: "Incluye pagos por revisar", icon: CheckCircle2, color: "green" },
   ];
 
   return (
@@ -82,8 +104,7 @@ export function AdminDashboard({ reports, period }: { reports: Report[]; period:
           </div>
           <p className="muted">Aportes verificados durante seis ciclos.</p>
           <div className="bars">
-            {months.map((p) => {
-              const total = countVerified(reports.filter((r) => r.period === p)) * CONTRIBUTION;
+            {monthTotals.map(({ period: p, total }) => {
               const label = new Intl.DateTimeFormat("es-CO", { month: "short", timeZone: "UTC" }).format(
                 new Date(`${p}-01T12:00:00Z`),
               );
@@ -91,7 +112,10 @@ export function AdminDashboard({ reports, period }: { reports: Report[]; period:
                 <div className="barCol" key={p}>
                   <small>{total ? formatCOP(total) : "—"}</small>
                   <div className="barSlot">
-                    <div className={p === period ? "barFill active" : "barFill"} style={{ height: `${(total / goal) * 100}%` }} />
+                    <div
+                      className={p === period ? "barFill active" : "barFill"}
+                      style={{ height: `${Math.min(100, (total / chartMax) * 100)}%` }}
+                    />
                   </div>
                   <span>{label.replace(".", "")}</span>
                 </div>

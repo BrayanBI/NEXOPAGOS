@@ -12,6 +12,7 @@ import {
   Orbit,
   UserRound,
 } from "lucide-react";
+import { DEFAULT_CONTRIBUTION, parseContribution } from "@/lib/config";
 import { members } from "@/lib/members";
 import {
   coveredPeriods,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/period";
 import { formatSize, prepareReceipt } from "@/lib/prepare-receipt";
 import { AdminArchive } from "./admin-archive";
+import { AdminContributionCard } from "./admin-contribution-card";
 import { AdminDashboard } from "./admin-dashboard";
 import { AdminLogin } from "./admin-login";
 import { AdminReceiptModal, type AdminReport } from "./admin-receipt-modal";
@@ -57,6 +59,7 @@ type Report = AdminReport;
 
 const DEMO_STORAGE_KEY = "circulo-reports";
 const DEMO_ADMIN_KEY = "nexo-demo-admin-code";
+const DEMO_CONTRIBUTION_KEY = "nexo-demo-contribution";
 
 function readDemoReports(): Report[] {
   try {
@@ -88,7 +91,15 @@ function safeSetStorage(key: string, value: string) {
   } catch {}
 }
 
-export default function Portal({ demo, storagePending = false }: { demo: boolean; storagePending?: boolean }) {
+export default function Portal({
+  demo,
+  storagePending = false,
+  initialContribution = DEFAULT_CONTRIBUTION,
+}: {
+  demo: boolean;
+  storagePending?: boolean;
+  initialContribution?: number;
+}) {
   const [view, setView] = useState<"pay" | "admin">("pay");
   const [name, setName] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -107,6 +118,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const [renewal, setRenewal] = useState<ReturnType<typeof nextRenewal> | null>(null);
   const [months, setMonths] = useState(1);
   const [thanksMonths, setThanksMonths] = useState(1);
+  const [thanksUnitAmount, setThanksUnitAmount] = useState(initialContribution);
   const [thanksPeriod, setThanksPeriod] = useState("");
   const [thanksAt, setThanksAt] = useState<Date | null>(null);
   const [chosenPeriod, setChosenPeriod] = useState("");
@@ -114,6 +126,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
   const [christmas, setChristmas] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [progress, setProgress] = useState({ verified: 0, reported: 0 });
+  const [contribution, setContribution] = useState(initialContribution);
   const [preparing, setPreparing] = useState(false);
   const [fileNote, setFileNote] = useState("");
   const [previewReport, setPreviewReport] = useState<Report | null>(null);
@@ -125,6 +138,8 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
 
   const refreshHome = useCallback(async () => {
     if (demo) {
+      const savedAmount = parseContribution(safeGetStorage(DEMO_CONTRIBUTION_KEY));
+      if (savedAmount !== null) setContribution(savedAmount);
       const list = readDemoReports();
       let changed = false;
       for (const r of list) {
@@ -149,12 +164,18 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
       return;
     }
     try {
-      const [a, b] = await Promise.all([
+      const [a, b, c] = await Promise.all([
         fetch("/api/summary", { cache: "no-store" }),
         fetch("/api/history", { headers: { "x-device-key": device.current }, cache: "no-store" }),
+        fetch("/api/settings", { cache: "no-store" }),
       ]);
       if (a.ok) setProgress(await a.json());
       if (b.ok) setHistory(await b.json());
+      if (c.ok) {
+        const s = await c.json();
+        const nextAmount = parseContribution(s?.contribution);
+        if (nextAmount !== null) setContribution(nextAmount);
+      }
     } catch {}
   }, [demo]);
 
@@ -241,6 +262,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
     setError("");
     try {
       const targetPeriod = chosenPeriod || periodNow();
+      let submittedUnitAmount = contribution;
       if (demo) {
         const data = await new Promise<string>((resolve, reject) => {
           const r = new FileReader();
@@ -264,6 +286,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
           name: name.trim(),
           period: targetPeriod,
           months,
+          unit_amount: contribution,
           filename: file.name,
           status: "pending",
           created_at: new Date().toISOString(),
@@ -280,12 +303,18 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
         const res = await fetch("/api/reports", { method: "POST", body: fd });
         const j = await res.json();
         if (!res.ok) throw Error(j.error);
+        const returnedAmount = parseContribution(j?.unitAmount);
+        if (returnedAmount !== null) {
+          submittedUnitAmount = returnedAmount;
+          setContribution(returnedAmount);
+        }
       }
 
       setChristmas(isChristmasPayment(targetPeriod));
       safeSetStorage("nexo-last-profile", name);
       setThanksName(name);
       setThanksMonths(months);
+      setThanksUnitAmount(submittedUnitAmount);
       setThanksPeriod(targetPeriod);
       setThanksAt(new Date());
       setMonths(1);
@@ -326,6 +355,25 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveContribution(amount: number) {
+    if (demo) {
+      safeSetStorage(DEMO_CONTRIBUTION_KEY, String(amount));
+      setContribution(amount);
+      return;
+    }
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "x-admin-code": activeCode },
+      body: JSON.stringify({ contribution: amount }),
+    });
+    const j = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw Error(j?.error || "No se pudo guardar el nuevo aporte.");
+    }
+    setContribution(j.contribution);
+    setStorageRefreshKey((k) => k + 1);
   }
 
   async function resetPassword(pin: string, newPassword: string) {
@@ -476,7 +524,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                 El registro de pagos estará disponible cuando termine la conexión de datos. No transfieras todavía.
               </div>
             ) : (
-              <PaymentCard />
+              <PaymentCard contribution={contribution} />
             )}
             <Reminder days={renewal?.days ?? null} />
 
@@ -520,6 +568,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                         current={period}
                         start={chosenPeriod || period}
                         setStart={setChosenPeriod}
+                        contribution={contribution}
                       />
                       <ProfileStatus name={name} period={chosenPeriod || period} history={history} />
                       <PaymentAvailability availability={availability} onRetry={retry} />
@@ -614,7 +663,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
               </aside>
             </div>
 
-            {!storagePending && <QuickGuide />}
+            {!storagePending && <QuickGuide contribution={contribution} />}
             <div className="lowerGrid">
               <MonthlyCalendar />
               <PersonalHistory items={history} />
@@ -646,10 +695,15 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
                     .filter((r) => r.status !== "rejected")
                     .flatMap((r) => coveredPeriods(r.period, r.months).map((p) => ({ ...r, period: p })))}
                   period={filter || activePeriod}
+                  contribution={contribution}
                 />
-                <AdminStorageCard demo={demo} adminCode={activeCode} refreshKey={storageRefreshKey} />
+                <div className="adminSettingsGrid">
+                  <AdminContributionCard contribution={contribution} onSave={saveContribution} />
+                  <AdminStorageCard demo={demo} adminCode={activeCode} refreshKey={storageRefreshKey} />
+                </div>
                 <AdminArchive
                   reports={reports}
+                  contribution={contribution}
                   activePeriod={activePeriod}
                   selectedPeriod={filter}
                   setSelectedPeriod={setFilter}
@@ -679,6 +733,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
           name={thanksName}
           period={thanksPeriod || activePeriod}
           months={thanksMonths}
+          unitAmount={thanksUnitAmount}
           submittedAt={thanksAt}
           christmas={christmas}
           onClose={() => {
@@ -690,6 +745,7 @@ export default function Portal({ demo, storagePending = false }: { demo: boolean
       {previewReport && (
         <AdminReceiptModal
           report={previewReport}
+          contribution={contribution}
           demo={demo}
           adminCode={activeCode}
           onClose={() => setPreviewReport(null)}

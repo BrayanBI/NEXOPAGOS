@@ -13,7 +13,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { CONTRIBUTION, formatCOP } from "@/lib/config";
+import { CONTRIBUTION, formatCOP, resolveReportUnitAmount } from "@/lib/config";
 import { coveredPeriods, labelPeriod, rangeLabel } from "@/lib/period";
 import type { AdminReport } from "./admin-receipt-modal";
 
@@ -23,6 +23,7 @@ type StatusFilter = "all" | "pending" | "verified" | "rejected";
 
 export function AdminArchive({
   reports,
+  contribution = CONTRIBUTION,
   activePeriod,
   selectedPeriod,
   setSelectedPeriod,
@@ -33,6 +34,7 @@ export function AdminArchive({
   onVerify,
 }: {
   reports: AdminReport[];
+  contribution?: number;
   activePeriod: string;
   selectedPeriod: string;
   setSelectedPeriod: (period: string) => void;
@@ -323,6 +325,7 @@ export function AdminArchive({
                 <ReportRow
                   key={r.id}
                   report={r}
+                  contribution={contribution}
                   onPreview={onPreview}
                   onDownload={onDownload}
                   onVerify={onVerify}
@@ -337,6 +340,7 @@ export function AdminArchive({
             <ReportRow
               key={r.id}
               report={r}
+              contribution={contribution}
               onPreview={onPreview}
               onDownload={onDownload}
               onVerify={onVerify}
@@ -350,11 +354,13 @@ export function AdminArchive({
 
 function ReportRow({
   report: r,
+  contribution,
   onPreview,
   onDownload,
   onVerify,
 }: {
   report: AdminReport;
+  contribution: number;
   onPreview: (r: AdminReport) => void;
   onDownload: (r: AdminReport) => void;
   onVerify: (r: AdminReport, status?: string) => void;
@@ -365,6 +371,7 @@ function ReportRow({
     month: "short",
     year: "numeric",
   }).format(new Date(r.created_at));
+  const amount = (r.months || 1) * resolveReportUnitAmount(r, contribution);
 
   return (
     <div className="report">
@@ -375,7 +382,7 @@ function ReportRow({
         </div>
         <small>
           <span className="capitalize">{rangeLabel(r.period, r.months)}</span> · {r.filename} ·{" "}
-          {formatCOP((r.months || 1) * CONTRIBUTION)} COP · {createdLabel}
+          {formatCOP(amount)} COP · {createdLabel}
         </small>
       </div>
       <span className={`badge ${r.status}`}>

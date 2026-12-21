@@ -30,6 +30,7 @@ export function PaymentSuccessModal({
   name,
   period,
   months,
+  unitAmount = CONTRIBUTION,
   submittedAt,
   christmas,
   onClose,
@@ -37,6 +38,7 @@ export function PaymentSuccessModal({
   name: string;
   period: string;
   months: number;
+  unitAmount?: number;
   submittedAt: Date | null;
   christmas: boolean;
   onClose: () => void;
@@ -60,7 +62,7 @@ export function PaymentSuccessModal({
       }).format(submittedAt)
     : "";
 
-  const total = formatCOP(months * CONTRIBUTION);
+  const total = formatCOP(months * unitAmount);
   const covered = period ? rangeLabel(period, months) : "";
 
   return (

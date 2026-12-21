@@ -4,6 +4,7 @@ import { isAdminAuthorized } from "@/lib/auth";
 import { initialize } from "@/lib/db";
 import { members } from "@/lib/members";
 import { availableStarts, coveredPeriods, overlaps, periodNow } from "@/lib/period";
+import { getMonthlyContribution } from "@/lib/settings";
 
 export const runtime = "nodejs";
 
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
 
     const target = coveredPeriods(period, months);
     const receipt = Buffer.from(await file.arrayBuffer()).toString("base64");
+    const unitAmount = await getMonthlyContribution();
     const sql = await initialize();
     const id = randomUUID();
 
@@ -47,8 +49,8 @@ export async function POST(req: Request) {
         return false;
       }
       await tx`
-        INSERT INTO payment_reports (id, name, period, months, receipt, filename, mime, device_key)
-        VALUES (${id}, ${name}, ${period}, ${months}, ${receipt}, ${file.name.slice(0, 150)}, ${file.type}, ${device})
+        INSERT INTO payment_reports (id, name, period, months, unit_amount, receipt, filename, mime, device_key)
+        VALUES (${id}, ${name}, ${period}, ${months}, ${unitAmount}, ${receipt}, ${file.name.slice(0, 150)}, ${file.type}, ${device})
       `;
       return true;
     });
@@ -60,7 +62,7 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({ ok: true, period, months });
+    return NextResponse.json({ ok: true, period, months, unitAmount });
   } catch {
     return NextResponse.json({ error: "No se pudo guardar el comprobante." }, { status: 503 });
   }
@@ -73,7 +75,7 @@ export async function GET(req: Request) {
   try {
     const sql = await initialize();
     const rows = await sql`
-      SELECT id, name, period, months, filename, mime, status, created_at
+      SELECT id, name, period, months, unit_amount, filename, mime, status, created_at
       FROM payment_reports
       ORDER BY created_at DESC
     `;

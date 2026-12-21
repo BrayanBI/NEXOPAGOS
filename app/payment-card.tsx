@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { CONTRIBUTION, NU_KEY } from "@/lib/config";
+import { CONTRIBUTION, NU_KEY, formatAmount } from "@/lib/config";
 import { NuMark } from "./brand-icons";
 
 export { CONTRIBUTION, NU_KEY };
 
-const formattedAmount = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 }).format(CONTRIBUTION);
-
-export function PaymentCard() {
+export function PaymentCard({ contribution = CONTRIBUTION }: { contribution?: number }) {
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState(false);
 
@@ -32,7 +30,7 @@ export function PaymentCard() {
         <div>
           <span className="step">APORTE MENSUAL</span>
           <strong>
-            ${formattedAmount} <small>COP</small>
+            ${formatAmount(contribution)} <small>COP</small>
           </strong>
         </div>
       </div>
