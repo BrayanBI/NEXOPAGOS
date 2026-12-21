@@ -59,3 +59,21 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @keyframes welcomeFade{from{opacity:0}to{opacity:1}}@keyframes welcomePop{from{transform:translateY(8px) scale(.97)}to{transform:translateY(0) scale(1)}}@keyframes checkPop{0%{transform:scale(.65)}70%{transform:scale(1.1)}100%{transform:scale(1)}}@keyframes welcomeProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.welcomeOverlay,.welcomeCard,.welcomeCheck,.welcomeProgress i{animation:none}}
 
+.forgotLink{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:8px 10px;border:0;background:none;color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;border-radius:10px;transition:background .15s,color .15s}
+.forgotLink:hover{background:#f2eafb}
+.backLink{color:var(--muted)}
+.backLink:hover{background:#f3eff7;color:var(--ink)}
+.resetLabel{display:block;margin-top:14px}
+.loginSuccess{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;margin:0 0 14px;border:1px solid #cce8d5;background:linear-gradient(110deg,#edf9f1,#f5fcf7);color:#235736;border-radius:13px;animation:alertIn .18s ease-out}
+.loginSuccess>span{display:grid;place-items:center;width:29px;height:29px;flex-shrink:0;border-radius:9px;background:#d6f0de;color:#276b40}
+.loginSuccess strong{font-size:14px;font-weight:750}
+.loginSuccess p{margin:2px 0 0;font-size:13px;line-height:1.45;color:#2e6b44}
+[data-theme=dark] .forgotLink{color:#c9a6f2}
+[data-theme=dark] .forgotLink:hover{background:#3a2d4c}
+[data-theme=dark] .backLink{color:#c1b6cb}
+[data-theme=dark] .backLink:hover{background:#342c42;color:#eee8f5}
+[data-theme=dark] .loginSuccess{background:#1e3829;border-color:#355943;color:#c9f1d5}
+[data-theme=dark] .loginSuccess>span{background:#294d38;color:#9ce0b2}
+[data-theme=dark] .loginSuccess p{color:#b1e3c0}
+
+
